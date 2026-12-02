@@ -118,33 +118,6 @@ function isRuleLine(line: string): boolean {
     return /^([-*_])\1{2,}$/.test(line.replace(/\s+/g, ""));
 }
 
-const INLINE_MARKERS = ["**", "==", "~~", "`", "*", "_"];
-
-function countOccurrences(text: string, marker: string): number {
-    let count = 0;
-    let index = text.indexOf(marker);
-    while (index !== -1) {
-        count += 1;
-        index = text.indexOf(marker, index + marker.length);
-    }
-    return count;
-}
-
-function truncateExcerpt(text: string, maxLength: number): string {
-    const slice = text.slice(0, maxLength);
-    const lastSpace = slice.lastIndexOf(" ");
-    let cut = (lastSpace > maxLength * 0.6 ? slice.slice(0, lastSpace) : slice).trimEnd();
-    cut = cut.replace(/[*_~=`]+$/, "");
-
-    for (const marker of INLINE_MARKERS) {
-        if (countOccurrences(cut, marker) % 2 === 1) {
-            cut += marker;
-        }
-    }
-
-    return `${cut}…`;
-}
-
 function normalizeImageTarget(target: string): string {
     let value = target.trim();
     if (value.startsWith("<") && value.endsWith(">")) {
@@ -172,14 +145,12 @@ function limitNotes(notes: NoteEntry[]): NoteEntry[] {
 function buildExcerpt(lines: string[]): string {
     const cleaned = lines.map(cleanExcerptLine).filter((line) => line.length > 0);
     const text = cleaned
-        .slice(0, 2)
-        .join(" ")
-        .replace(/\s+/g, " ")
+        .slice(0, 6)
+        .join("\n")
         .trim();
 
     if (!text) return "";
-    if (text.length > 180) return truncateExcerpt(text, 180);
-    return cleaned.length > 2 ? `${text} …` : text;
+    return cleaned.length > 6 ? `${text} …` : text;
 }
 
 function sameChecklist(a?: NoteChecklistItem[], b?: NoteChecklistItem[]): boolean {
