@@ -212,7 +212,7 @@
     line-height: 1.55;
     overflow-wrap: anywhere;
     pointer-events: none;
-    max-height: calc(1.55em * 10);
+    max-height: calc(1.55em * 20);
 }
 
 .easy-keep-note-excerpt p {
