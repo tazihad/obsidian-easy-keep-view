@@ -38,6 +38,7 @@ export interface EasyKeepViewPluginSettings {
     cardWidth: number;
     columnsPerRow: number;
     excludedFolders: string;
+    maxNotes: number;
 }
 
 export const NOTE_COLORS: NoteColor[] = [
@@ -76,6 +77,7 @@ export const DEFAULT_SETTINGS: EasyKeepViewPluginSettings = {
     cardWidth: 220,
     columnsPerRow: 0,
     excludedFolders: "",
+    maxNotes: 100,
 };
 
 export class EasyKeepSettingTab extends PluginSettingTab {
@@ -128,6 +130,18 @@ export class EasyKeepSettingTab extends PluginSettingTab {
                     type: "text",
                     key: "excludedFolders",
                     defaultValue: "",
+                },
+            },
+            {
+                name: "Max notes",
+                desc: "Maximum number of notes to track in the board (default 100).",
+                control: {
+                    type: "number",
+                    key: "maxNotes",
+                    defaultValue: 100,
+                    min: 10,
+                    max: 1000,
+                    step: 10,
                 },
             },
         ];
@@ -200,6 +214,26 @@ export class EasyKeepSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                     this.plugin.refreshOpenViewLayout();
                 });
+            });
+
+        new Setting(containerEl)
+            .setName("Max notes")
+            .setDesc("Maximum number of notes to track in the board (default 100).")
+            .addSlider((input) => {
+                input.setValue(this.plugin.settings.maxNotes);
+                input.setLimits(10, 1000, 10);
+                input.onChange(async (value) => {
+                    this.plugin.settings.maxNotes = value;
+                    await this.plugin.saveSettings();
+                    this.plugin.refreshOpenViewLayout();
+                });
+                const parent = input.sliderEl.parentElement;
+                if (parent) {
+                    parent.createSpan({
+                        cls: "easy-keep-setting-default",
+                        text: "Default: 100",
+                    });
+                }
             });
     }
 }

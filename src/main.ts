@@ -24,7 +24,6 @@ import {
 } from "./settings";
 
 const VIEW_TYPE_EASY_KEEP = "easy-keep-view";
-const MAX_NOTES = 200;
 const MASONRY_MIN_WIDTH = 220;
 const MASONRY_GAP = 16;
 
@@ -132,13 +131,13 @@ function normalizeImageTarget(target: string): string {
     return value;
 }
 
-function limitNotes(notes: NoteEntry[]): NoteEntry[] {
-    if (notes.length <= MAX_NOTES) return notes;
+function limitNotes(notes: NoteEntry[], maxNotes: number): NoteEntry[] {
+    if (notes.length <= maxNotes) return notes;
 
     const pinned = notes.filter((note) => note.pinned);
-    if (pinned.length >= MAX_NOTES) return pinned;
+    if (pinned.length >= maxNotes) return pinned;
 
-    const others = notes.filter((note) => !note.pinned).slice(0, MAX_NOTES - pinned.length);
+    const others = notes.filter((note) => !note.pinned).slice(0, maxNotes - pinned.length);
     return [...pinned, ...others];
 }
 
@@ -288,7 +287,7 @@ class EasyKeepView extends ItemView {
         this.othersSectionEl = board.createDiv({ cls: "easy-keep-section" });
         const othersLabel = this.othersSectionEl.createDiv({
             cls: "easy-keep-section-label",
-            text: "Others",
+            text: "Unpinned notes",
         });
         othersLabel.setAttr("role", "heading");
         othersLabel.setAttr("aria-level", "2");
@@ -679,6 +678,7 @@ export default class EasyKeepViewPlugin extends Plugin {
 
     private async initialize(): Promise<void> {
         await this.cleanDatabase();
+        await this.autoloadNotes();
         this.refreshOpenViewLayout();
 
         if (this.settings.openAsHomepage) {
@@ -828,7 +828,7 @@ export default class EasyKeepViewPlugin extends Plugin {
         this.settings.notesDB = limitNotes([
             entry,
             ...this.settings.notesDB.filter((note) => note.path !== file.path),
-        ]);
+        ], this.settings.maxNotes);
 
         await this.saveSettings();
     }
@@ -870,6 +870,21 @@ export default class EasyKeepViewPlugin extends Plugin {
 
         if (changed) {
             await this.saveSettings();
+        }
+    }
+
+    async autoloadNotes(): Promise<void> {
+        if (this.settings.notesDB.length > 0) return;
+
+        const files = this.app.vault.getFiles().filter(
+            (file): file is TFile => file instanceof TFile && isTrackableFile(file.path)
+        );
+
+        files.sort((a, b) => b.stat.mtime - a.stat.mtime);
+
+        const limit = this.settings.maxNotes;
+        for (const file of files.slice(0, limit)) {
+            await this.addToDatabase(file);
         }
     }
 
