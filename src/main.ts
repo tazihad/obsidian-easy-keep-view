@@ -56,6 +56,23 @@ function isTrackableFile(path: string): boolean {
     return TRACKABLE_EXTENSIONS.test(path);
 }
 
+function parseExcludedFolders(excludedFolders: string): string[] {
+    return excludedFolders
+        .split(",")
+        .map((folder) => folder.trim())
+        .filter((folder) => folder.length > 0)
+        .map((folder) => folder.replace(/^\/+/, "").replace(/\/+$/, ""));
+}
+
+function isPathExcluded(path: string, excludedFolders: string): boolean {
+    const folders = parseExcludedFolders(excludedFolders);
+    if (folders.length === 0) return false;
+    return folders.some((folder) => {
+        const prefix = folder.endsWith("/") ? folder : folder + "/";
+        return path === folder || path.startsWith(prefix);
+    });
+}
+
 function isChecklistLine(line: string): boolean {
     return CHECKLIST_LINE.test(line);
 }
@@ -770,6 +787,12 @@ export default class EasyKeepViewPlugin extends Plugin {
                 continue;
             }
 
+            if (isPathExcluded(note.path, this.settings.excludedFolders)) {
+                removed.add(note.path);
+                changed = true;
+                continue;
+            }
+
             try {
                 const updated = await this.readNote(file, note);
                 if (note.title !== updated.title) {
@@ -807,6 +830,7 @@ export default class EasyKeepViewPlugin extends Plugin {
 
     async addToDatabase(file: TFile): Promise<void> {
         if (!isTrackableFile(file.path)) return;
+        if (isPathExcluded(file.path, this.settings.excludedFolders)) return;
 
         const existing = this.settings.notesDB.find((note) => note.path === file.path);
         let entry: NoteEntry;
@@ -839,6 +863,11 @@ export default class EasyKeepViewPlugin extends Plugin {
         this.settings.notesDB = this.settings.notesDB.filter((note) => {
             const file = this.app.vault.getAbstractFileByPath(note.path);
             if (!(file instanceof TFile)) {
+                changed = true;
+                return false;
+            }
+
+            if (isPathExcluded(note.path, this.settings.excludedFolders)) {
                 changed = true;
                 return false;
             }

@@ -37,6 +37,7 @@ export interface EasyKeepViewPluginSettings {
     openAsHomepage: boolean;
     cardWidth: number;
     columnsPerRow: number;
+    excludedFolders: string;
 }
 
 export const NOTE_COLORS: NoteColor[] = [
@@ -74,6 +75,7 @@ export const DEFAULT_SETTINGS: EasyKeepViewPluginSettings = {
     openAsHomepage: false,
     cardWidth: 220,
     columnsPerRow: 0,
+    excludedFolders: "",
 };
 
 export class EasyKeepSettingTab extends PluginSettingTab {
@@ -117,6 +119,15 @@ export class EasyKeepSettingTab extends PluginSettingTab {
                     min: 0,
                     max: 12,
                     step: 1,
+                },
+            },
+            {
+                name: "Excluded folders",
+                desc: "Comma-separated folder paths to exclude (e.g. Images,Attachments/PDFs).",
+                control: {
+                    type: "text",
+                    key: "excludedFolders",
+                    defaultValue: "",
                 },
             },
         ];
@@ -176,6 +187,19 @@ export class EasyKeepSettingTab extends PluginSettingTab {
                         text: "Default: 0",
                     });
                 }
+            });
+
+        new Setting(containerEl)
+            .setName("Excluded folders")
+            .setDesc("Comma-separated folder paths to exclude (e.g. Images,Attachments/PDFs).")
+            .addText((input) => {
+                input.setValue(this.plugin.settings.excludedFolders);
+                input.setPlaceholder("Images, Attachments/PDFs");
+                input.onChange(async (value) => {
+                    this.plugin.settings.excludedFolders = value;
+                    await this.plugin.saveSettings();
+                    this.plugin.refreshOpenViewLayout();
+                });
             });
     }
 }
