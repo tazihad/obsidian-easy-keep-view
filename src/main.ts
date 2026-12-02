@@ -363,6 +363,19 @@ class EasyKeepView extends ItemView {
             return;
         }
 
+        const width =
+            this.othersListEl?.clientWidth ||
+            this.pinnedListEl?.clientWidth ||
+            this.boardEl?.clientWidth ||
+            0;
+        if (width <= 0) {
+            // DOM not laid out yet (e.g. view just became visible). Defer render
+            // so the container has a real width before calculating columns.
+            const win = this.contentEl.ownerDocument.defaultView;
+            win?.requestAnimationFrame(() => this.render());
+            return;
+        }
+
         const scrollTop = this.contentEl.scrollTop;
         const query = this.searchQuery;
         const notes = this.plugin.settings.notesDB
