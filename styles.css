@@ -92,6 +92,10 @@
     color: var(--text-muted);
 }
 
+.easy-keep-search:hover {
+    background: var(--background-secondary);
+}
+
 .easy-keep-search-icon {
     display: flex;
     align-items: center;
