@@ -206,20 +206,21 @@
 }
 
 .easy-keep-note-excerpt {
-    display: -webkit-box;
     overflow: hidden;
     color: inherit;
     font-size: var(--font-ui-small, 14px);
     line-height: 1.55;
     overflow-wrap: anywhere;
     pointer-events: none;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
+    max-height: calc(1.55em * 6);
 }
 
 .easy-keep-note-excerpt p {
-    display: inline;
-    margin: 0;
+    margin: 0 0 4px;
+}
+
+.easy-keep-note-excerpt p:last-child {
+    margin-bottom: 0;
 }
 
 .easy-keep-note-excerpt strong,
@@ -242,6 +243,69 @@
 .easy-keep-note-excerpt code {
     padding: 0 2px;
     font-size: 0.9em;
+    font-family: var(--font-monospace, monospace);
+    background: var(--background-modifier-code-background, rgba(127, 127, 127, 0.1));
+    border-radius: 3px;
+}
+
+.easy-keep-note-excerpt pre {
+    margin: 8px 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: var(--font-monospace, monospace);
+    background: var(--background-modifier-code-background, rgba(127, 127, 127, 0.15));
+    border-radius: var(--easy-keep-radius);
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+}
+
+.easy-keep-note-excerpt pre code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+.easy-keep-note-excerpt table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 6px 0;
+}
+
+.easy-keep-note-excerpt table th,
+.easy-keep-note-excerpt table td {
+    border: 1px solid var(--background-modifier-border);
+    padding: 4px 6px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.easy-keep-note-excerpt table th {
+    background: var(--background-modifier-hover);
+    font-weight: 600;
+}
+
+.easy-keep-note-excerpt blockquote {
+    margin: 6px 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--background-modifier-border);
+    color: var(--text-faint);
+}
+
+.easy-keep-note-excerpt hr {
+    border: none;
+    border-top: 1px solid var(--background-modifier-border);
+    margin: 8px 0;
+}
+
+.easy-keep-note-excerpt ul,
+.easy-keep-note-excerpt ol {
+    margin: 4px 0 4px 20px;
+    padding: 0;
+}
+
+.easy-keep-note-excerpt li {
+    margin: 2px 0;
 }
 
 .easy-keep-note-image {
