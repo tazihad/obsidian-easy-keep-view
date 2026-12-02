@@ -597,6 +597,22 @@ class EasyKeepView extends ItemView {
 
         const rect = anchor.getBoundingClientRect();
         menu.showAtPosition({ x: rect.left, y: rect.bottom }, anchor.doc);
+
+        // Add round color swatches before each color name
+        const doc = anchor.doc;
+        const menuItemArray = Array.from(doc.querySelectorAll(".menu-item"));
+        let index = 0;
+        for (const menuItem of menuItemArray) {
+            if (index >= NOTE_COLORS.length) break;
+
+            if (!menuItem.querySelector(".easy-keep-color-swatch")) {
+                const swatch = doc.createElement("span");
+                swatch.className = "easy-keep-color-swatch";
+                swatch.dataset.color = NOTE_COLORS[index];
+                menuItem.prepend(swatch);
+            }
+            index += 1;
+        }
     }
 
     private createIconButton(parent: HTMLElement, icon: string, label: string): HTMLButtonElement {

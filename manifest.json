@@ -2,8 +2,8 @@
 	"id": "easy-keep-view",
 	"name": "Easy Keep View",
 	"version": "1.2.0",
-	"minAppVersion": "1.8.9",
-	"description": "A Google Keep-style board for viewing and managing your notes with image thumbnails and excerpts.",
+	"minAppVersion": "1.15.1",
+	"description": "A Google Keep-style board that helps you view and organize your notes with colorful cards, image thumbnails, checklists, and excerpts.",
 	"author": "@tazihad",
 	"authorUrl": "https://github.com/tazihad",
 	"isDesktopOnly": false

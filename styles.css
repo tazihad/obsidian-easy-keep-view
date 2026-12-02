@@ -1,12 +1,7 @@
 /* Easy Keep View - Classic Keep layout */
 
-.easy-keep-view {
-    --easy-keep-gap: 16px;
-    --easy-keep-radius: 8px;
-    --easy-keep-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
-    --easy-keep-shadow-hover: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.1);
-
-    /* Keep-style note tones. Override these variables in a theme or snippet. */
+/* Tone colors defined globally so they work in menus (outside .easy-keep-view). */
+:root {
     --easy-keep-tone-fg: #202124;
     --easy-keep-tone-done-fg: rgba(32, 33, 36, 0.55);
     --easy-keep-tone-red-bg: #f28b82;
@@ -20,6 +15,15 @@
     --easy-keep-tone-pink-bg: #fdcfe8;
     --easy-keep-tone-brown-bg: #e6c9a8;
     --easy-keep-tone-gray-bg: #e8eaed;
+}
+
+.easy-keep-view {
+    --easy-keep-gap: 16px;
+    --easy-keep-radius: 8px;
+    --easy-keep-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+    --easy-keep-shadow-hover: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    /* Keep-style note tones. Override these variables in a theme or snippet. */
 
     height: 100%;
     padding: 0;
@@ -482,6 +486,66 @@
     font-weight: 500;
 }
 
+/* Color menu swatches */
+
+.easy-keep-color-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid var(--background-modifier-border);
+    flex-shrink: 0;
+}
+
+.easy-keep-color-swatch[data-color="red"] {
+    background-color: var(--easy-keep-tone-red-bg);
+}
+
+.easy-keep-color-swatch[data-color="orange"] {
+    background-color: var(--easy-keep-tone-orange-bg);
+}
+
+.easy-keep-color-swatch[data-color="yellow"] {
+    background-color: var(--easy-keep-tone-yellow-bg);
+}
+
+.easy-keep-color-swatch[data-color="green"] {
+    background-color: var(--easy-keep-tone-green-bg);
+}
+
+.easy-keep-color-swatch[data-color="teal"] {
+    background-color: var(--easy-keep-tone-teal-bg);
+}
+
+.easy-keep-color-swatch[data-color="blue"] {
+    background-color: var(--easy-keep-tone-blue-bg);
+}
+
+.easy-keep-color-swatch[data-color="darkblue"] {
+    background-color: var(--easy-keep-tone-darkblue-bg);
+}
+
+.easy-keep-color-swatch[data-color="purple"] {
+    background-color: var(--easy-keep-tone-purple-bg);
+}
+
+.easy-keep-color-swatch[data-color="pink"] {
+    background-color: var(--easy-keep-tone-pink-bg);
+}
+
+.easy-keep-color-swatch[data-color="brown"] {
+    background-color: var(--easy-keep-tone-brown-bg);
+}
+
+.easy-keep-color-swatch[data-color="gray"] {
+    background-color: var(--easy-keep-tone-gray-bg);
+}
+
+.easy-keep-color-swatch[data-color="default"] {
+    background-color: var(--background-modifier-border);
+}
+
 /* Empty state */
 
 .easy-keep-empty {
@@ -562,9 +626,9 @@
     background-color: var(--easy-keep-tone-gray-bg);
 }
 
-/* Dark theme tones */
+/* Dark theme tones - global so color menus in dark mode work too */
 
-.theme-dark .easy-keep-view {
+.theme-dark {
     --easy-keep-tone-fg: var(--text-normal);
     --easy-keep-tone-done-fg: var(--text-faint);
     --easy-keep-tone-red-bg: #5c2b29;
