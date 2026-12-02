@@ -145,11 +145,19 @@ function buildExcerpt(lines: string[]): string {
     const cleaned = lines.map(cleanExcerptLine).filter((line) => line.length > 0);
     if (cleaned.length === 0) return "";
 
-    // Pass all lines to MarkdownRenderer so tables/code blocks always have full context.
-    // CSS clamps the visual height to 6 lines — only the visible part shows.
-    const text = cleaned.join("\n").trim();
-    if (cleaned.length > 20) {
-        return cleaned.slice(0, 20).join("\n") + "\n…";
+    // Insert blank line before table separator rows so MarkdownRenderer renders
+    // them as tables. Tables require a preceding blank line in CommonMark.
+    const processed: string[] = [];
+    for (const line of cleaned) {
+        if (/^\s*\|[\s\-|:]+\|/.test(line) && processed.length > 0 && processed[processed.length - 1] !== "") {
+            processed.push("");
+        }
+        processed.push(line);
+    }
+
+    const text = processed.join("\n").trim();
+    if (processed.length > 20) {
+        return processed.slice(0, 20).join("\n") + "\n…";
     }
     return text;
 }
