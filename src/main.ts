@@ -143,13 +143,15 @@ function limitNotes(notes: NoteEntry[], maxNotes: number): NoteEntry[] {
 
 function buildExcerpt(lines: string[]): string {
     const cleaned = lines.map(cleanExcerptLine).filter((line) => line.length > 0);
-    const text = cleaned
-        .slice(0, 20)
-        .join("\n")
-        .trim();
+    if (cleaned.length === 0) return "";
 
-    if (!text) return "";
-    return cleaned.length > 20 ? `${text}\n…` : text;
+    // Pass all lines to MarkdownRenderer so tables/code blocks always have full context.
+    // CSS clamps the visual height to 6 lines — only the visible part shows.
+    const text = cleaned.join("\n").trim();
+    if (cleaned.length > 20) {
+        return cleaned.slice(0, 20).join("\n") + "\n…";
+    }
+    return text;
 }
 
 function sameChecklist(a?: NoteChecklistItem[], b?: NoteChecklistItem[]): boolean {
