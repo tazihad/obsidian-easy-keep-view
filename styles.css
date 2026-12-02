@@ -93,7 +93,11 @@
 }
 
 .easy-keep-search:hover {
-    background: var(--background-secondary);
+    background: var(--background-secondary) !important;
+}
+
+.easy-keep-search .easy-keep-search-input:hover {
+    background: transparent !important;
 }
 
 .easy-keep-search-icon {
