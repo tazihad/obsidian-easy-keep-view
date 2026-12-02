@@ -145,11 +145,20 @@ function buildExcerpt(lines: string[]): string {
     const cleaned = lines.map(cleanExcerptLine).filter((line) => line.length > 0);
     if (cleaned.length === 0) return "";
 
-    // Insert blank line before table separator rows so MarkdownRenderer renders
-    // them as tables. Tables require a preceding blank line in CommonMark.
+    // CommonMark/Obsidian need a blank line before a table (above its header row)
+    // and after it, otherwise the table is treated as plain paragraph text.
     const processed: string[] = [];
     for (const line of cleaned) {
         if (/^\s*\|[\s\-|:]+\|/.test(line) && processed.length > 0 && processed[processed.length - 1] !== "") {
+            const headerIndex = processed.length - 1;
+            if (headerIndex > 0 && processed[headerIndex - 1] !== "" && !/^\s*\|[\s\-|:]+\|/.test(processed[headerIndex - 1])) {
+                processed.splice(headerIndex, 0, "");
+            }
+        } else if (
+            !/^\s*\|[\s\-|:]+\|/.test(line) &&
+            processed.length > 0 &&
+            /^\s*\|[\s\-|:]+\|/.test(processed[processed.length - 1])
+        ) {
             processed.push("");
         }
         processed.push(line);
