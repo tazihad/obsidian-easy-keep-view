@@ -123,7 +123,7 @@ export class EasyKeepSettingTab extends PluginSettingTab {
             },
             {
                 name: "Max notes",
-                desc: "Maximum number of notes to track in the board.",
+                desc: "Maximum number of notes to track in the board (default 100).",
                 control: {
                     type: "number",
                     key: "maxNotes",
@@ -194,7 +194,7 @@ export class EasyKeepSettingTab extends PluginSettingTab {
 
         new Setting(containerEl)
             .setName("Max notes")
-            .setDesc("Maximum number of notes to track in the board.")
+            .setDesc("Maximum number of notes to track in the board (default 100).")
             .addSlider((input) => {
                 input.setValue(this.plugin.settings.maxNotes);
                 input.setLimits(10, 1000, 10);

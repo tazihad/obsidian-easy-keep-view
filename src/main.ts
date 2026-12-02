@@ -299,7 +299,7 @@ class EasyKeepView extends ItemView {
         this.othersSectionEl = board.createDiv({ cls: "easy-keep-section" });
         const othersLabel = this.othersSectionEl.createDiv({
             cls: "easy-keep-section-label",
-            text: "Others",
+            text: "Unpinned notes",
         });
         othersLabel.setAttr("role", "heading");
         othersLabel.setAttr("aria-level", "2");
