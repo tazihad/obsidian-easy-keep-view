@@ -183,6 +183,8 @@ class EasyKeepView extends ItemView {
     private emptyEl: HTMLElement | null = null;
     private emptyTextEl: HTMLElement | null = null;
     private excerptComponent: Component | null = null;
+    private cardElements: Map<string, HTMLElement> = new Map();
+    private lastRenderedNotePaths: string[] = [];
 
     constructor(leaf: WorkspaceLeaf, plugin: EasyKeepViewPlugin) {
         super(leaf);
@@ -223,6 +225,8 @@ class EasyKeepView extends ItemView {
         this.othersListEl = null;
         this.emptyEl = null;
         this.emptyTextEl = null;
+        this.cardElements.clear();
+        this.lastRenderedNotePaths = [];
     }
 
     async refreshContent(): Promise<void> {
@@ -355,7 +359,14 @@ class EasyKeepView extends ItemView {
         const otherNotes = notes.filter((note) => !note.pinned);
         const showAddTile = query.length === 0;
 
-        this.resetExcerptComponent();
+        const notePaths = notes.map((note) => note.path);
+        const notesChanged = notePaths.join(",") !== this.lastRenderedNotePaths.join(",");
+
+        if (notesChanged) {
+            this.resetExcerptComponent();
+            this.cardElements.clear();
+            this.lastRenderedNotePaths = notePaths;
+        }
 
         this.pinnedSectionEl.toggleClass("easy-keep-hidden", pinnedNotes.length === 0);
         this.othersSectionEl.toggleClass(
@@ -365,8 +376,10 @@ class EasyKeepView extends ItemView {
         this.emptyEl.toggleClass("easy-keep-hidden", notes.length > 0 || showAddTile);
 
         const columns = this.getColumnCount();
-        const pinnedCards = pinnedNotes.map((note) => this.createCard(note));
-        const otherCards = otherNotes.map((note) => this.createCard(note));
+
+        // Build cards with caching: reuse existing DOM elements when possible
+        const pinnedCards = pinnedNotes.map((note) => this.getOrCreateCard(note));
+        const otherCards = otherNotes.map((note) => this.getOrCreateCard(note));
         if (showAddTile) {
             otherCards.unshift(this.createAddTile());
         }
@@ -493,6 +506,16 @@ class EasyKeepView extends ItemView {
 
         this.appendImage(card, note);
         this.appendToolbar(card, note);
+        return card;
+    }
+
+    private getOrCreateCard(note: NoteEntry): HTMLElement {
+        const cached = this.cardElements.get(note.path);
+        if (cached) {
+            return cached;
+        }
+        const card = this.createCard(note);
+        this.cardElements.set(note.path, card);
         return card;
     }
 
