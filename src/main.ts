@@ -144,12 +144,12 @@ function limitNotes(notes: NoteEntry[], maxNotes: number): NoteEntry[] {
 function buildExcerpt(lines: string[]): string {
     const cleaned = lines.map(cleanExcerptLine).filter((line) => line.length > 0);
     const text = cleaned
-        .slice(0, 6)
+        .slice(0, 10)
         .join("\n")
         .trim();
 
     if (!text) return "";
-    return cleaned.length > 6 ? `${text} …` : text;
+    return cleaned.length > 10 ? `${text} …` : text;
 }
 
 function sameChecklist(a?: NoteChecklistItem[], b?: NoteChecklistItem[]): boolean {
