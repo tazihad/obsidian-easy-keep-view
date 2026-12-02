@@ -1,7 +1,25 @@
-// src/settings.ts
+import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
+import type EasyKeepViewPlugin from "./main";
 
-import { App, PluginSettingTab, Setting, Notice } from "obsidian";
-import EasyKeepViewPlugin from "./main";
+export type NoteColor =
+    | "default"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "green"
+    | "teal"
+    | "blue"
+    | "darkblue"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "gray";
+
+export interface NoteChecklistItem {
+    text: string;
+    done: boolean;
+}
 
 export interface NoteEntry {
     path: string;
@@ -9,22 +27,56 @@ export interface NoteEntry {
     excerpt: string;
     time: number;
     imageLink?: string;
+    pinned?: boolean;
+    color?: NoteColor;
+    checklist?: NoteChecklistItem[];
 }
 
 export interface EasyKeepViewPluginSettings {
-    mySetting: string;
     notesDB: NoteEntry[];
     openAsHomepage: boolean;
+    cardWidth: number;
+    columnsPerRow: number;
 }
 
-export const DEFAULT_SETTINGS: EasyKeepViewPluginSettings = {
-    mySetting: "default",
-    notesDB: [],
-    openAsHomepage: false,
+export const NOTE_COLORS: NoteColor[] = [
+    "default",
+    "yellow",
+    "blue",
+    "green",
+    "teal",
+    "pink",
+    "purple",
+    "orange",
+    "red",
+    "darkblue",
+    "brown",
+    "gray",
+];
+
+export const NOTE_COLOR_LABELS: Record<NoteColor, string> = {
+    default: "Default",
+    red: "Red",
+    orange: "Orange",
+    yellow: "Yellow",
+    green: "Green",
+    teal: "Teal",
+    blue: "Blue",
+    darkblue: "Dark blue",
+    purple: "Purple",
+    pink: "Pink",
+    brown: "Brown",
+    gray: "Gray",
 };
 
+export const DEFAULT_SETTINGS: EasyKeepViewPluginSettings = {
+    notesDB: [],
+    openAsHomepage: false,
+    cardWidth: 220,
+    columnsPerRow: 0,
+};
 
-export class EasySettingTab extends PluginSettingTab {
+export class EasyKeepSettingTab extends PluginSettingTab {
     plugin: EasyKeepViewPlugin;
 
     constructor(app: App, plugin: EasyKeepViewPlugin) {
@@ -32,20 +84,98 @@ export class EasySettingTab extends PluginSettingTab {
         this.plugin = plugin;
     }
 
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [
+            {
+                name: "Open on startup",
+                desc: "Open the board when Obsidian starts.",
+                control: {
+                    type: "toggle",
+                    key: "openAsHomepage",
+                    defaultValue: false,
+                },
+            },
+            {
+                name: "Card width",
+                desc: "Width of each note card in pixels (default 220).",
+                control: {
+                    type: "number",
+                    key: "cardWidth",
+                    defaultValue: 220,
+                    min: 120,
+                    max: 500,
+                    step: 10,
+                },
+            },
+            {
+                name: "Columns per row",
+                desc: "Fixed number of columns per row (0 = automatic width-based).",
+                control: {
+                    type: "number",
+                    key: "columnsPerRow",
+                    defaultValue: 0,
+                    min: 0,
+                    max: 12,
+                    step: 1,
+                },
+            },
+        ];
+    }
+
     display(): void {
         const { containerEl } = this;
         containerEl.empty();
 
         new Setting(containerEl)
-            .setName("Use easy keep view as home page")
-            .setDesc("Automatically open easy keep view when obsidian starts")
-            .addToggle(toggle => {
+            .setName("Open on startup")
+            .setDesc("Open the board when Obsidian starts.")
+            .addToggle((toggle) => {
                 toggle.setValue(this.plugin.settings.openAsHomepage);
                 toggle.onChange(async (value) => {
                     this.plugin.settings.openAsHomepage = value;
                     await this.plugin.saveSettings();
-                    new Notice("Restart obsidian to apply the homepage setting.");
+                    new Notice("Restart Obsidian to apply this setting.");
                 });
+            });
+
+        new Setting(containerEl)
+            .setName("Card width")
+            .setDesc("Width of each note card in pixels.")
+            .addSlider((input) => {
+                input.setValue(this.plugin.settings.cardWidth);
+                input.setLimits(120, 500, 10);
+                input.onChange(async (value) => {
+                    this.plugin.settings.cardWidth = value;
+                    await this.plugin.saveSettings();
+                    this.plugin.refreshOpenViewLayout();
+                });
+                const parent = input.sliderEl.parentElement;
+                if (parent) {
+                    parent.createSpan({
+                        cls: "easy-keep-setting-default",
+                        text: "Default: 220",
+                    });
+                }
+            });
+
+        new Setting(containerEl)
+            .setName("Columns per row")
+            .setDesc("Fixed number of columns across the board (0 for automatic based on width).")
+            .addSlider((input) => {
+                input.setValue(this.plugin.settings.columnsPerRow);
+                input.setLimits(0, 12, 1);
+                input.onChange(async (value) => {
+                    this.plugin.settings.columnsPerRow = value;
+                    await this.plugin.saveSettings();
+                    this.plugin.refreshOpenViewLayout();
+                });
+                const parent = input.sliderEl.parentElement;
+                if (parent) {
+                    parent.createSpan({
+                        cls: "easy-keep-setting-default",
+                        text: "Default: 0",
+                    });
+                }
             });
     }
 }

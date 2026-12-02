@@ -6,10 +6,11 @@
 
 ## Features
 
-- Display notes in a card-like view with titles, excerpts, and optional image thumbnails.
-- Easy-to-use interface inspired by Google Keep.
-- Supports dark and light themes.
-- Create new notes directly from the plugin view.
+- A masonry board with pinned and unpinned notes, inspired by Google Keep.
+- Pastel note colors, image thumbnails, formatted excerpts, and checklist previews.
+- Search notes, pin them, and change their color from each card.
+- Create new notes directly from the board.
+- Uses your Obsidian theme, including dark mode.
 
 ## Installation
 
@@ -19,12 +20,13 @@
 
 ## Usage
 
-- Once installed, you can access **Easy Keep View** from the ribbon or sidebar.
-- Click on a note card to open it in a new tab, or create a new note by clicking the "+" card.
+- Open the board from the ribbon, the command palette, or your workspace layout.
+- Click a note card to open it, or use the **Add new note** card to create a new one.
+- Hover over a card to pin it or choose a note color.
 
 ## Configuration
 
-You can customize the theme mode of the plugin (light, dark, or system-based) via the plugin settings.
+- **Open on startup** opens the board when Obsidian starts.
 
 ## Contributing
 
